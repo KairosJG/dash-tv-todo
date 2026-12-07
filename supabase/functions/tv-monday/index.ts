@@ -1,13 +1,13 @@
 // "FUP pendente": conta, só no grupo Tarefas Pendentes de cada quadro (pausadas, finalizadas etc. ficam de fora),
 // quantos itens ainda não receberam comentário humano HOJE (fuso de São Paulo), por pessoa.
-// - Pietra, Rhany, Carol e Jana: quadros Produção, Financeiro Inicial e Financeiro Final, pela coluna "Delivery FUP".
+// - Pietra, Gabi, Carol e Jana: quadros Produção, Financeiro Inicial e Financeiro Final, pela coluna "Delivery FUP".
 // - Helo: quadros Contrato e Auditorias, pela coluna de pessoas "Delivery"; e o quadro QC inteiro (todo item pendente é dela),
 //   menos os itens do QC com Task = "Aprovação QC", que contam para o quarteto pela coluna "Delivery FUP".
 // Comentários automáticos (sem autor ou começando com 🤖) não contam.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const GRUPO = "topics"; // Tarefas Pendentes
-const QUARTETO = ["Pietra", "Rhany", "Carol", "Jana"];
+const QUARTETO = ["Pietra", "Gabi", "Carol", "Jana"];
 const QUADROS = [
   { id: 18303087624, nome: "Produção", coluna: "lookup_mm6bfsyr", pessoas: QUARTETO },
   { id: 18325634208, nome: "Financeiro Inicial", coluna: "lookup_mm6b602a", pessoas: QUARTETO },
@@ -19,7 +19,7 @@ const QUADROS = [
 ];
 const PESSOAS: { nome: string; busca: string }[] = [
   { nome: "Pietra", busca: "pietra" },
-  { nome: "Rhany", busca: "rhaniery" },
+  { nome: "Gabi", busca: "gabriele" },
   { nome: "Carol", busca: "caroline" },
   { nome: "Jana", busca: "janayna" },
   { nome: "Helo", busca: "helo" },
@@ -107,7 +107,7 @@ async function calcular() {
     }
   }
   return {
-    versao: 3,
+    versao: 4,
     dia: hoje,
     total_sem_comentario: totalSem,
     total_projetos: totalProjetos,
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
     const { data: cache } = await sb.from("tv_monday_cache").select("dados, atualizado_em").eq("id", 1).maybeSingle();
     if (
       cache && Date.now() - new Date(cache.atualizado_em).getTime() < CACHE_SEGUNDOS * 1000 &&
-      cache.dados?.dia === hojeSP() && cache.dados?.versao === 3
+      cache.dados?.dia === hojeSP() && cache.dados?.versao === 4
     ) {
       return new Response(JSON.stringify(cache.dados), { headers: { ...cors, "Content-Type": "application/json" } });
     }
